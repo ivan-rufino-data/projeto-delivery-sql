@@ -1,0 +1,86 @@
+# Sprint 01 — Data Reliability & Pipeline Refactoring
+
+**Projeto** Delivery DW · **Período planejado** 02 a 08/12/2026 · **Capacidade estimada** 26 horas · **Estado** em andamento
+
+**Meta** Rastrear os sete arquivos até a camada RAW, demonstrar que cada linha recebe um destino e que reprocessar o mesmo lote preserva o resultado. Para pedidos, a referência desta versão é 368.999 IDs. A reconciliação de pedidos e das datas operacionais precede a validação de GMV, pedidos por dia e cancelamentos no Power BI.
+
+## Quadro do sprint
+
+| Dia | Trabalho | Critério de aceite | Situação |
+|---|---|---|---|
+| 1 · 02/12 | Auditar fontes e reproduzir a falha de ingestão de pedidos | Inventário dos sete CSVs, experimento controlado e resultado comparado ao banco de Ivan | Fontes e experimento concluídos. Comparação local pendente |
+| 2 · 03/12 | Preservar o conteúdo dos CSVs em RAW textual com identificação de arquivo e lote | Contagem por arquivo coincide com a origem. Em pedidos, 368.999 IDs e diferenças vazias nos dois sentidos | A fazer |
+| 3 · 04/12 | Converter tipos em staging e aplicar regras de qualidade | Válidos + rejeitados = linhas do lote. Cada rejeição tem motivo. As duas divergências de calendário têm tratamento documentado | A fazer |
+| 4 · 05/12 | Reexecutar o mesmo lote | Mesmos IDs e valores no destino, sem duplicações. As duas execuções ficam identificáveis no histórico | A fazer |
+| 5 · 06/12 | Reconciliar staging e DW | Pedidos válidos e fato conciliados por ID. Calendário e chaves das dimensões verificados | A fazer |
+| 6 · 07/12 | Reconciliar SQL e Power BI | Pedidos, GMV e cancelamentos conferidos sob os mesmos filtros e datas, inclusive em um mês afetado pela inversão | A fazer |
+| 7 · 08/12 | Fechar a entrega | Evidências, limitações, instruções de reexecução e retrospectiva registradas | A fazer |
+
+## Dia 1 · Inventário das fontes
+
+Revisão do repositório auditada `2e62aff`. Leitura CSV com cabeçalho, delimitador vírgula e contagem de registros lógicos. A chave conferida é a primeira coluna de cada arquivo. Todos os registros têm a quantidade de campos do respectivo cabeçalho. Nenhuma chave vazia foi encontrada.
+
+| Arquivo | Chave | Colunas | Registros | IDs distintos |
+|---|---|---:|---:|---:|
+| orders.csv | order_id | 29 | 368.999 | 368.999 |
+| deliveries.csv | delivery_id | 5 | 378.843 | 378.843 |
+| payments.csv | payment_id | 6 | 400.834 | 400.834 |
+| stores.csv | store_id | 7 | 951 | 951 |
+| hubs.csv | hub_id | 6 | 32 | 32 |
+| drivers.csv | driver_id | 3 | 4.824 | 4.824 |
+| channels.csv | channel_id | 3 | 40 | 40 |
+
+Os arquivos `stores.csv` e `hubs.csv` contêm bytes inválidos em UTF-8 e puderam ser lidos com Windows-1252. Considerar essa diferença na ingestão do dia 2. SHA-256 do `orders.csv` auditado, calculado sobre os bytes versionados no ambiente de teste, `8373f1c5ad482a6028963ca45b238270d56f8cfbc83c973b51f979cf2797bf5e`.
+
+## Dia 1 · Experimento com pedidos
+
+Usei o motor PostgreSQL 17.5 via PGlite, a definição de `raw.orders` do repositório e o arquivo completo. A estrutura converte oito campos de eventos para `timestamp` já na ingestão. Em cada teste carreguei uma tabela vazia via `COPY`, com CSV, cabeçalho e `ON_ERROR ignore`. Essa última opção permite observar quantas linhas sobrevivem aos erros de conversão. A única variável entre os testes foi `DateStyle`.
+
+| Configuração | IDs carregados | IDs da fonte ausentes | IDs extras | Datas de criação divergentes¹ |
+|---|---:|---:|---:|---:|
+| ISO, DMY | 139.829 | 229.170 | 0 | 130.153 |
+| ISO, MDY | 368.999 | 0 | 0 | 2 |
+
+¹ Linhas em que a data de `order_moment_created` difere da combinação de `order_created_year`, `order_created_month` e `order_created_day`. Todos os pedidos carregados eram comparáveis. Os totais de ausentes e extras foram verificados por identidade de pedido contra o CSV carregado como texto.
+
+**Um pedido aceito com a data errada.** O pedido `68553373` contém `1/2/2021 12:00:05 AM`. O calendário do arquivo indica 2 de janeiro. A carga DMY gravou 1º de fevereiro. Assim, conferir apenas o total de pedidos aceitos deixaria passar um erro nos agregados mensais.
+
+**Duas exceções na própria fonte.** Em MDY, o evento do pedido `73891911` ocorre em 27/01 e os campos separados indicam 26/01. Para `87132912`, os valores são 31/03 e 30/03. Os eventos estão à meia-noite. A regra para escolher a data analítica fica para o dia 3.
+
+**Conclusão permitida pelo teste.** DMY com descarte de erros de conversão reproduz exatamente a contagem histórica. Para atribuir esse comportamento à importação original, compare os resultados no banco do projeto e, se disponível, consulte o log da importação. A configuração atual da sessão, isoladamente, não comprova como a carga anterior foi executada.
+
+## Ponto de controle no pgAdmin
+
+1. Abra o Query Tool no banco `delivery_dw`.
+2. Abra e execute [sprint_01_baseline.sql](../sql/audit/sprint_01_baseline.sql). A consulta lê `raw.orders_text_audit` e `raw.orders` e retorna uma linha.
+3. Guarde essa linha com a data de execução. Compare tanto os IDs ausentes e extras quanto as divergências de calendário com o experimento. Se o banco já passou por uma recarga, registre o estado observado.
+
+## Reprodução opcional do teste de importação
+
+Em `psql` 17, a partir da raiz do repositório, conectado a um PostgreSQL 17 com a definição original de `raw.orders`, execute o bloco abaixo. Ele usa uma tabela temporária e encerra a transação com rollback. O descarte de erros reproduz a falha investigada no experimento.
+
+```sql
+\set ON_ERROR_STOP on
+BEGIN;
+CREATE TEMP TABLE experimento_pedidos (LIKE raw.orders);
+
+SET LOCAL datestyle TO 'ISO, DMY';
+\copy experimento_pedidos FROM 'data/raw/orders.csv' WITH (FORMAT csv, HEADER true, ON_ERROR ignore)
+SELECT count(*) AS linhas, count(DISTINCT order_id) AS ids,
+       count(*) FILTER (
+           WHERE order_moment_created::date <>
+                 make_date(order_created_year, order_created_month, order_created_day)
+       ) AS datas_divergentes
+FROM experimento_pedidos;
+
+TRUNCATE TABLE pg_temp.experimento_pedidos;
+SET LOCAL datestyle TO 'ISO, MDY';
+\copy experimento_pedidos FROM 'data/raw/orders.csv' WITH (FORMAT csv, HEADER true, ON_ERROR ignore)
+SELECT count(*) AS linhas, count(DISTINCT order_id) AS ids,
+       count(*) FILTER (
+           WHERE order_moment_created::date <>
+                 make_date(order_created_year, order_created_month, order_created_day)
+       ) AS datas_divergentes
+FROM experimento_pedidos;
+ROLLBACK;
+```
