@@ -8,7 +8,7 @@
 
 | Dia | Trabalho | Critério de aceite | Situação |
 |---|---|---|---|
-| 1 · 02/12 | Auditar fontes e reproduzir a falha de ingestão de pedidos | Inventário dos sete CSVs, experimento controlado e resultado comparado ao banco de Ivan | Fontes e experimento concluídos. Comparação local pendente |
+| 1 · 02/12 | Auditar fontes e reproduzir a falha de ingestão de pedidos | Inventário dos sete CSVs, experimento controlado e resultado comparado ao banco de Ivan | Concluído em 02/12. [Investigação, resultados do pgAdmin e evidências](investigacao-2026-12-02.md) |
 | 2 · 03/12 | Preservar o conteúdo dos CSVs em RAW textual com identificação de arquivo e lote | Contagem por arquivo coincide com a origem. Em pedidos, 368.999 IDs e diferenças vazias nos dois sentidos | A fazer |
 | 3 · 04/12 | Converter tipos em staging e aplicar regras de qualidade | Válidos + rejeitados = linhas do lote. Cada rejeição tem motivo. As duas divergências de calendário têm tratamento documentado | A fazer |
 | 4 · 05/12 | Reexecutar o mesmo lote | Mesmos IDs e valores no destino, sem duplicações. As duas execuções ficam identificáveis no histórico | A fazer |
@@ -47,7 +47,7 @@ Usei o motor PostgreSQL 17.5 via PGlite, a definição de `raw.orders` do reposi
 
 **Duas exceções na própria fonte.** Em MDY, o evento do pedido `73891911` ocorre em 27/01 e os campos separados indicam 26/01. Para `87132912`, os valores são 31/03 e 30/03. Os eventos estão à meia-noite. A regra para escolher a data analítica fica para o dia 3.
 
-**Conclusão permitida pelo teste.** DMY com descarte de erros de conversão reproduz exatamente a contagem histórica. Para atribuir esse comportamento à importação original, compare os resultados no banco do projeto e, se disponível, consulte o log da importação. A configuração atual da sessão, isoladamente, não comprova como a carga anterior foi executada.
+**Comparação concluída em 02/12.** DMY com descarte de erros de conversão reproduziu os mesmos totais de IDs presentes, ausentes e com data divergente observados no banco. Ivan confirmou a importação pelo pgAdmin e a indisponibilidade do histórico. O comando original, o tratamento de erros e a quantidade de execuções permanecem indeterminados. As quatro ocorrências por ID foram medidas separadamente no banco.
 
 ## Ponto de controle no pgAdmin
 

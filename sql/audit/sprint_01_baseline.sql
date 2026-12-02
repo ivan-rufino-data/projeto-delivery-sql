@@ -23,6 +23,7 @@ cobertura AS (
 ),
 datas AS (
     SELECT
+        order_id,
         order_moment_created IS NOT NULL
             AND order_created_year IS NOT NULL
             AND order_created_month IS NOT NULL
@@ -37,5 +38,7 @@ SELECT
     (SELECT COUNT(*) FROM datas) AS linhas_raw,
     cobertura.*,
     (SELECT COUNT(*) FROM datas WHERE comparavel AND divergente) AS datas_divergentes,
+    (SELECT COUNT(DISTINCT order_id) FROM datas WHERE comparavel AND divergente)
+        AS pedidos_com_data_divergente,
     (SELECT COUNT(*) FROM datas WHERE NOT comparavel) AS datas_sem_comparacao
 FROM cobertura;
