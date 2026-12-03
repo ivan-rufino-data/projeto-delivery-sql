@@ -1,6 +1,6 @@
 # Sprint 01 · Dia 2 · RAW textual por arquivo e lote
 
-**03/12/2026 · Issue #4.** Objetivo: preservar todos os campos de negócio dos sete CSVs em texto e relacionar cada registro com seu arquivo e lote. A implementação foi testada com o inventário do dia 1 em PostgreSQL 17.12 isolado. A carga de pedidos foi validada no banco de Ivan. A validação local dos demais seis arquivos está pendente.
+**03/12/2026 · Issue #4.** Objetivo: preservar todos os campos de negócio dos sete CSVs em texto e relacionar cada registro com seu arquivo e lote. A implementação foi testada com o inventário do dia 1 em PostgreSQL 17.12 isolado. Em 03/12/2026, os sete arquivos foram reconciliados no banco `delivery_dw` de Ivan. O lote `sprint01-d2` totalizou 1.154.523 registros.
 
 ## Começar por pedidos no banco delivery_dw
 
@@ -37,6 +37,25 @@ Em 03/12/2026, a consulta da issue #4 retornou 368.999 linhas e 368.999 IDs no l
 O registro de `orders.csv` traz o SHA-256 `db6d81b9033dafc4773d7d5ff9851efc184e0cae2f17b6c00282412894ea2d68`. O mesmo hash foi reproduzido ao usar quebras de linha CRLF no CSV versionado. Os três resultados referem-se à cópia textual. A conversão do calendário pertence à D3.
 
 [Reconciliação dos pedidos](evidencias/sprint-01/d2-pedidos-reconciliacao.webp) · [Pedido de controle](evidencias/sprint-01/d2-pedido-controle.webp) · [Registro do lote](evidencias/sprint-01/d2-pedidos-lote.webp)
+
+## Fechamento do lote no delivery_dw de Ivan
+
+A consulta a `raw_texto.arquivos` retornou os sete arquivos do lote `sprint01-d2`. Em cada um, `linhas_fonte` e `ids_distintos` coincidem com o inventário da sprint. O carregador grava essas contagens após comparar os IDs e os campos do CSV com a RAW textual.
+
+| Arquivo | Linhas da fonte | IDs distintos no arquivo |
+|---|---:|---:|
+| channels.csv | 40 | 40 |
+| deliveries.csv | 378.843 | 378.843 |
+| drivers.csv | 4.824 | 4.824 |
+| hubs.csv | 32 | 32 |
+| orders.csv | 368.999 | 368.999 |
+| payments.csv | 400.834 | 400.834 |
+| stores.csv | 951 | 951 |
+| **Total de linhas** | **1.154.523** | |
+
+O registro de `orders.csv` preservou o horário da primeira carga, 11h50. Os outros seis arquivos foram registrados às 12h06, no horário de São Paulo. Cada linha do controle identifica a versão do arquivo pelo SHA-256.
+
+[Consultar a captura do lote completo no pgAdmin](evidencias/sprint-01/d2-lote-completo.webp)
 
 ## Resultado do teste isolado com os sete arquivos do projeto
 
