@@ -1,6 +1,6 @@
 # Sprint 01 · Dia 2 · RAW textual por arquivo e lote
 
-**03/12/2026 · Issue #4.** Objetivo: preservar todos os campos de negócio dos sete CSVs em texto e relacionar cada registro com seu arquivo e lote. A implementação foi testada com o inventário do dia 1 em PostgreSQL 17.12 isolado. A execução no banco de Ivan é a evidência pendente para concluir o cartão.
+**03/12/2026 · Issue #4.** Objetivo: preservar todos os campos de negócio dos sete CSVs em texto e relacionar cada registro com seu arquivo e lote. A implementação foi testada com o inventário do dia 1 em PostgreSQL 17.12 isolado. A carga de pedidos foi validada no banco de Ivan. A validação local dos demais seis arquivos está pendente.
 
 ## Começar por pedidos no banco delivery_dw
 
@@ -29,6 +29,14 @@ A tabela `raw_texto.arquivos` registra lote, nome, SHA-256 dos bytes lidos, codi
 A consulta de auditoria compara IDs e oito eventos com a referência independente `raw.orders_text_audit`. Para essa comparação específica, um campo vazio importado pelo pgAdmin como NULL é equivalente a texto vazio. O carregador também relê o conteúdo do CSV e compara **todas** as colunas com os registros que o PostgreSQL devolve em ordem de origem, além de conferir conjuntos de IDs, unicidade e contagens.
 
 A carga usa `COPY FROM STDIN` e uma transação por chamada. Cada execução escreve no schema `raw_texto`. A estrutura `raw.orders` da D1 continua disponível para comparações. Um arquivo já registrado com o mesmo lote e hash é reconferido. Conteúdo diferente com o mesmo lote e nome interrompe a execução. Falha de leitura, estrutura ou reconciliação reverte a chamada. As contagens esperadas correspondem à versão dos CSVs inventariada nesta sprint. O hash é calculado sobre os bytes locais e pode variar se o checkout do Windows converter finais de linha.
+
+## Evidência no delivery_dw de Ivan · pedidos
+
+Em 03/12/2026, a consulta da issue #4 retornou 368.999 linhas e 368.999 IDs no lote `sprint01-d2`, com zero IDs ausentes, zero extras e zero pedidos com divergência nos oito eventos textuais. Para o pedido `68553373`, fonte e destino mostram `1/2/2021 12:00:05 AM`, com tipo `text` no destino.
+
+O registro de `orders.csv` traz o SHA-256 `db6d81b9033dafc4773d7d5ff9851efc184e0cae2f17b6c00282412894ea2d68`. O mesmo hash foi reproduzido ao usar quebras de linha CRLF no CSV versionado. Os três resultados referem-se à cópia textual. A conversão do calendário pertence à D3.
+
+[Reconciliação dos pedidos](evidencias/sprint-01/d2-pedidos-reconciliacao.webp) · [Pedido de controle](evidencias/sprint-01/d2-pedido-controle.webp) · [Registro do lote](evidencias/sprint-01/d2-pedidos-lote.webp)
 
 ## Resultado do teste isolado com os sete arquivos do projeto
 

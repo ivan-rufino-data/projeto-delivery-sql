@@ -9,7 +9,7 @@
 | Dia | Trabalho | Critério de aceite | Situação |
 |---|---|---|---|
 | 1 · 02/12 | Auditar fontes e reproduzir a falha de ingestão de pedidos | Inventário dos sete CSVs, experimento controlado e resultado comparado ao banco de Ivan | Concluído em 02/12. [Investigação, resultados do pgAdmin e evidências](investigacao-2026-12-02.md) |
-| 2 · 03/12 | Preservar o conteúdo dos CSVs em RAW textual com identificação de arquivo e lote | Contagem por arquivo coincide com a origem. Em pedidos, 368.999 IDs e diferenças vazias nos dois sentidos | Em andamento. [Carga e testes dos sete arquivos](sprint_01_d2.md) concluídos em ambiente isolado. Validação no delivery_dw de Ivan pendente |
+| 2 · 03/12 | Preservar o conteúdo dos CSVs em RAW textual com identificação de arquivo e lote | Contagem por arquivo coincide com a origem. Em pedidos, 368.999 IDs e diferenças vazias nos dois sentidos | Em andamento. [Carga e testes dos sete arquivos](sprint_01_d2.md) concluídos em ambiente isolado. Pedidos validados no delivery_dw de Ivan. Faltam os outros seis arquivos |
 | 3 · 04/12 | Converter tipos em staging e aplicar regras de qualidade | Válidos + rejeitados = linhas do lote. Cada rejeição tem motivo. As duas divergências de calendário têm tratamento documentado | A fazer |
 | 4 · 05/12 | Reexecutar o mesmo lote | Mesmos IDs e valores no destino, sem duplicações. As duas execuções ficam identificáveis no histórico | A fazer |
 | 5 · 06/12 | Reconciliar staging e DW | Pedidos válidos e fato conciliados por ID. Calendário e chaves das dimensões verificados | A fazer |
