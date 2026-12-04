@@ -1,6 +1,20 @@
 # Sprint 01 · D4 · Reprocessamento do lote
 
-**Issue #6 · Em andamento.** A D3 foi aceita em 04/12 e a D4 foi iniciada após esse aceite. O objeto do teste é o lote `sprint01-d2`, com os sete CSVs verificados na D2. A publicação das evidências do banco local depende da execução no `delivery_dw` de Ivan.
+**Issue #6 · Concluída em 04/12/2026.** O reprocessamento do lote `sprint01-d2` reproduziu os resultados da RAW e da staging no banco `delivery_dw` de Ivan.
+
+## Aceite no delivery_dw
+
+O teste `b02881c4-fc4a-433d-918c-063802903932` registrou as execuções 1 e 2 em 04/12/2026, ambas com status `concluida`. Os sete arquivos apresentaram o mesmo SHA-256 de entrada nas duas rodadas. Cada rodada produziu 1.154.523 registros válidos, incluindo 368.999 pedidos. Para todos os arquivos, as contagens de rejeitados, duplicadas, ausentes e extras foram zero.
+
+As 21 comparações cobriram a RAW, os válidos e os rejeitados de cada um dos sete arquivos. Nenhuma linha apareceu exclusivamente na primeira ou na segunda rodada, e nenhuma linha com a mesma identidade apresentou alteração de conteúdo.
+
+| Evidência no pgAdmin | Resultado observado |
+|---|---|
+| [Histórico das execuções](evidencias/sprint-01/d4-historico.webp) | Rodada 1 das 17h42min31s às 17h45min03s e rodada 2 das 17h45min03s às 17h47min50s (UTC−03). |
+| [Contagens e hashes por arquivo](evidencias/sprint-01/d4-arquivos.webp) | Sete arquivos com `mesmo_arquivo = true`, mesma quantidade de linhas e mesma classificação nas duas rodadas. |
+| [Comparação de identidade e conteúdo](evidencias/sprint-01/d4-comparacao.webp) | 21 comparações, sete arquivos, zero exclusivos em ambos os sentidos e zero alterações. |
+
+A próxima etapa é a reconciliação dos pedidos válidos com `dw.fact_orders` na D5 (issue #7).
 
 ## Executar no Windows
 
