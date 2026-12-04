@@ -1,6 +1,6 @@
 # Sprint 01 · D3 · Staging tipada e reconciliação
 
-**Issue #5 · 04/12/2026 · Em andamento.** O lote de entrada é `sprint01-d2`. A D2 registrou sete arquivos, 1.154.523 linhas e 368.999 pedidos. A D3 lê a cópia já conciliada em `raw_texto`. A confirmação no banco local de Ivan está pendente.
+**Issue #5 · 04/12/2026 · Concluída.** O lote de entrada é `sprint01-d2`. A D2 registrou sete arquivos, 1.154.523 linhas e 368.999 pedidos. A D3 lê a cópia já conciliada em `raw_texto`. Ivan confirmou o resultado no banco local em 04/12/2026.
 
 ## Executar no Windows
 
@@ -63,4 +63,8 @@ A referência vem do PostgreSQL 17.6 isolado, com a RAW carregada a partir dos s
 
 Em um lote de teste separado, datas impossíveis, fração de centavo e evento obrigatório vazio produziram rejeições com campo, valor original e motivo. O evento opcional vazio e o meio-dia de 29/02/2020 foram aceitos. Os resultados coincidiram nas sessões MDY e DMY. O teste foi revertido.
 
-Para a issue #5, anexar o resultado das consultas 1 a 3 do banco de Ivan e, se houver rejeições, também a consulta 4. O aceite exige saldo, ausências, extras e classificações duplicadas iguais a zero em todos os arquivos, além da conferência dos pedidos de controle. A D4 cuida do histórico formal de reprocessamento.
+## Aceite no delivery_dw de Ivan · 04/12/2026
+
+As três consultas do pgAdmin confirmaram o aceite. Nos sete arquivos, 1.154.523 registros válidos, zero rejeições e zero ausentes, extras ou classificações duplicadas. Entre os 368.999 pedidos válidos, dois apresentaram divergência de calendário. A data analítica segue o evento de criação e ambos permanecem válidos.
+
+[Reconciliação por arquivo](evidencias/sprint-01/d3-reconciliacao.webp) · [Três pedidos de controle](evidencias/sprint-01/d3-controles.webp) · [Total de divergências de calendário](evidencias/sprint-01/d3-total-calendario.webp)
