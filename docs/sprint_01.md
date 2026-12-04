@@ -12,9 +12,9 @@
 | 2 · 03/12 | Preservar o conteúdo dos CSVs em RAW textual com identificação de arquivo e lote | Contagem por arquivo coincide com a origem. Em pedidos, 368.999 IDs e diferenças vazias nos dois sentidos | Concluído em 03/12. Sete arquivos reconciliados no delivery_dw de Ivan, com 1.154.523 linhas no lote. [Validação da D2](sprint_01_d2.md) · [Captura do lote](evidencias/sprint-01/d2-lote-completo.webp) |
 | 3 · 04/12 | Converter tipos em staging e aplicar regras de qualidade | Válidos + rejeitados = linhas do lote. Cada rejeição tem motivo. As duas divergências de calendário têm tratamento documentado | A fazer · [Planejamento da D3](sprint_01_d3_d4.md) |
 | 4 · 05/12 | Reexecutar o mesmo lote | Mesmos IDs e valores no destino, sem duplicações. As duas execuções ficam identificáveis no histórico | A fazer · [Planejamento da D4](sprint_01_d3_d4.md) |
-| 5 · 06/12 | Reconciliar staging e DW | Pedidos válidos e fato conciliados por ID. Calendário e chaves das dimensões verificados | A fazer |
-| 6 · 07/12 | Reconciliar SQL e Power BI | Pedidos, GMV e cancelamentos conferidos sob os mesmos filtros e datas, inclusive em um mês afetado pela inversão | A fazer |
-| 7 · 08/12 | Fechar a entrega | Evidências, limitações, instruções de reexecução e retrospectiva registradas | A fazer |
+| 5 · 06/12 | Reconciliar staging e DW | Pedidos válidos e fato conciliados por ID. Calendário e chaves das dimensões verificados | A fazer · [Planejamento da D5](sprint_01_d5_d7.md) |
+| 6 · 07/12 | Reconciliar SQL e Power BI | Pedidos, GMV e cancelamentos conferidos sob os mesmos filtros e datas, inclusive em um mês afetado pela inversão | A fazer · [Planejamento da D6](sprint_01_d5_d7.md) |
+| 7 · 08/12 | Fechar a entrega | Evidências, limitações, instruções de reexecução e retrospectiva registradas | A fazer · [Planejamento da D7](sprint_01_d5_d7.md) |
 
 ## Dia 1 · Inventário das fontes
 
