@@ -208,7 +208,7 @@ O fluxo da [Sprint 01](docs/sprint_01.md) usa PostgreSQL e o lote `sprint01-d2`.
 1. Carregue os sete CSVs na [RAW textual por lote](docs/sprint_01_d2.md).
 2. [Converta e reconcilie a staging](docs/sprint_01_d3.md), depois [confira o reprocessamento](docs/sprint_01_d4.md).
 3. [Atualize as dimensões e as fatos e valide os pedidos](docs/sprint_01_d5.md) em uma única transação. A carga usa os registros válidos da staging.
-4. A D6 cobre a conferência das views analíticas e do Power BI. Consulte o [planejamento](docs/sprint_01_d5_d7.md) antes de interpretar os indicadores históricos.
+4. Na [D6](docs/sprint_01_d6.md), valide a granularidade das views e atualize o Power BI. As capturas e o PBIX históricos ainda dependem da conferência local dos indicadores.
 
 O script `01_raw_tables.sql` e a importação manual pelo pgAdmin fazem parte do fluxo histórico investigado na D1. A D5 dispensa a recriação dessas tabelas.
 
