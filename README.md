@@ -203,35 +203,14 @@ Validações implementadas:
 
 ## 🚀 Como Executar o Projeto
 
-1. Criar banco PostgreSQL
-```sql
-CREATE DATABASE delivery_dw;
-```
+O fluxo da [Sprint 01](docs/sprint_01.md) usa PostgreSQL e o lote `sprint01-d2`. Para uma instalação nova, crie o banco `delivery_dw` e execute [00_schemas.sql](sql/00_schemas.sql). Se a D4 já foi validada nesse banco, avance diretamente para a D5.
 
-2. Executar scripts SQL na ordem
-```text
-00_schemas.sql
-01_raw_tables.sql
-```
+1. Carregue os sete CSVs na [RAW textual por lote](docs/sprint_01_d2.md).
+2. [Converta e reconcilie a staging](docs/sprint_01_d3.md), depois [confira o reprocessamento](docs/sprint_01_d4.md).
+3. [Atualize as dimensões e as fatos e valide os pedidos](docs/sprint_01_d5.md) em uma única transação. A carga usa os registros válidos da staging.
+4. A D6 cobre a conferência das views analíticas e do Power BI. Consulte o [planejamento](docs/sprint_01_d5_d7.md) antes de interpretar os indicadores históricos.
 
-3. Importar arquivos CSV
-
-Importar os arquivos da pasta:
-
-data/raw/
-
-Utilizando:
-
-pgAdmin → Import/Export Data
-
-4. Executar restante dos scripts
-```text
-02_dimensions.sql
-03_facts.sql
-04_views.sql
-05_quality_checks.sql
-06_portfolio_queries.sql
-```
+O script `01_raw_tables.sql` e a importação manual pelo pgAdmin fazem parte do fluxo histórico investigado na D1. A D5 dispensa a recriação dessas tabelas.
 
 ---
 
