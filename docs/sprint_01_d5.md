@@ -1,8 +1,20 @@
 # Sprint 01 · D5 · Da staging à fato de pedidos
 
-[Issue #7](https://github.com/ivan-rufino-data/projeto-delivery-sql/issues/7) · 06/12/2026 · Lote `sprint01-d2` · **Em andamento**. O aceite depende das evidências do banco local `delivery_dw`.
+[Issue #7](https://github.com/ivan-rufino-data/projeto-delivery-sql/issues/7) · 06/12/2026 · Lote `sprint01-d2` · **Aceite técnico concluído em 06/12/2026** no banco local `delivery_dw`.
 
 Cada `order_id` válido da D3 deve aparecer uma única vez em `dw.fact_orders`, com o mesmo evento de criação, a mesma data analítica, a loja e o canal corretos. O lote aceito na D4 tem 368.999 pedidos válidos e zero rejeitados.
+
+## Evidências do delivery_dw em 06/12/2026
+
+As três [consultas de auditoria](../sql/audit/sprint_01_d5_dw.sql) da implementação [0df30c9](https://github.com/ivan-rufino-data/projeto-delivery-sql/commit/0df30c96c4305fa7a2af36d01e5578a161d632aa) confirmaram que cada pedido válido chegou exatamente uma vez a `dw.fact_orders`. A comparação dos IDs nos dois sentidos demonstrou que a staging e a fato contêm o mesmo conjunto de pedidos.
+
+| Consulta | Resultado local |
+|---|---|
+| [1 · Cobertura e unicidade](evidencias/sprint-01/d5-cobertura.webp) | 368.999 pedidos na fonte, 368.999 válidos e zero rejeitados. A fato contém 368.999 linhas e 368.999 IDs distintos. Zero ausentes, extras, duplicações e rejeitados na fato. |
+| [2 · Integridade](evidencias/sprint-01/d5-integridade.webp) | 120 dias de 01/01 a 30/04/2021. Zero datas incorretas, erros na dimensão de data, loja ou canal e divergências nos demais campos. |
+| [3 · Controles](evidencias/sprint-01/d5-controles.webp) | Os três pedidos são válidos e têm `confere = true`. As datas no DW coincidem com as da staging. Os pedidos 73891911 e 87132912 preservam o alerta de calendário da fonte e usam as datas corretas do evento, 27/01 e 31/03/2021. |
+
+A [D6](sprint_01_d5_d7.md) verificará se os vínculos com entregas e pagamentos preservam essa granularidade nas views e se os indicadores coincidem com o Power BI.
 
 ## Executar no pgAdmin
 
@@ -50,4 +62,4 @@ Na raiz do repositório, com a D4 concluída, o comando abaixo executa a mesma s
 psql -h localhost -p 5432 -U postgres -d delivery_dw -f sql/sprint_01_d5.sql
 ```
 
-A entrada inclui `sql/02_dimensions.sql`, `sql/03_facts.sql` e `sql/d5_validar.sql` em uma única transação. A auditoria está em `sql/audit/sprint_01_d5_dw.sql`. Para o aceite, registre as três saídas do banco local e vincule o commit com as evidências à issue #7.
+A entrada inclui `sql/02_dimensions.sql`, `sql/03_facts.sql` e `sql/d5_validar.sql` em uma única transação. A auditoria está em `sql/audit/sprint_01_d5_dw.sql`.
