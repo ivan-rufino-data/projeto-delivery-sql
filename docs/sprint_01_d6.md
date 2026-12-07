@@ -2,7 +2,20 @@
 
 [Issue #8](https://github.com/ivan-rufino-data/projeto-delivery-sql/issues/8) · Início em 06/12/2026 · Lote `sprint01-d2` · **Em andamento**
 
-O [aceite da D5](https://github.com/ivan-rufino-data/projeto-delivery-sql/blob/a3663501f5dbbdc926dd1a05e0cc99945e3602ce/docs/sprint_01_d5.md) estabelece a referência de 368.999 pedidos. A D6 verifica se as views e os cartões mantêm esses pedidos e seus valores. A correção passou em PostgreSQL 17.6 isolado. A execução no banco local, a atualização do modelo e os cartões ainda precisam de evidências.
+O [aceite da D5](https://github.com/ivan-rufino-data/projeto-delivery-sql/blob/a3663501f5dbbdc926dd1a05e0cc99945e3602ce/docs/sprint_01_d5.md) estabelece a referência de 368.999 pedidos. A D6 verifica se as views e os cartões mantêm esses pedidos e seus valores. A correção passou em PostgreSQL 17.6 isolado. Em 07/12/2026, a reconciliação SQL foi aprovada no banco local. A conferência do modelo e dos cartões no Power BI continua pendente.
+
+## Aceite parcial · SQL em 07/12/2026
+
+A [captura do diagnóstico e da conferência no pgAdmin](evidencias/sprint-01/d6-sql.webp) mostra o efeito dos joins antigos reconstruído a partir das fatos e o resultado após a correção da revisão `1b77541`.
+
+| Período | Pedidos e IDs na 360 | GMV bruto | Cancelados | Taxa | Diferenças entre DW, 360 e diária |
+|---|---:|---:|---:|---:|---|
+| Lote | 368.999 | R$ 38.800.730,73 | 16.979 | 4,60% | Todas iguais a zero |
+| Janeiro de 2021 | 75.027 | R$ 6.837.517,26 | 3.254 | 4,34% | Todas iguais a zero |
+
+A consulta de diagnóstico reproduziu 73.240 linhas excedentes e R$ 5.699.288,21 de excesso no GMV do lote. Em janeiro foram 12.187 linhas excedentes e R$ 885.702,43 de excesso. Na grade corrigida, a coluna `ids` é nula na diária porque a agregação por data não expõe IDs de pedidos. As quatro diferenças ficaram zeradas nas seis linhas.
+
+O próximo passo é confrontar esses resultados com as quatro linhas da consulta DAX no modelo atualizado e com os cartões nos dois períodos. O aceite do Power BI depende desses resultados e do registro da atualização.
 
 ## 1. Executar no pgAdmin
 
