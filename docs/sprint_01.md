@@ -13,7 +13,7 @@
 | 3 · 04/12 | Converter tipos em staging e aplicar regras de qualidade | Válidos + rejeitados = linhas do lote. Cada rejeição tem motivo. As duas divergências de calendário têm tratamento documentado | Concluído em 04/12. [Aceite no delivery_dw](sprint_01_d3.md) com 1.154.523 registros válidos e duas divergências de calendário entre os 368.999 pedidos |
 | 4 · 05/12 | Reexecutar o mesmo lote | Mesmos IDs e valores no destino, sem duplicações. As duas execuções ficam identificáveis no histórico | Concluído em 04/12. [Aceite da D4 no delivery_dw](sprint_01_d4.md) com duas execuções e 21 comparações sem diferenças nos sete arquivos |
 | 5 · 06/12 | Reconciliar staging e DW | Pedidos válidos e fato conciliados por ID. Calendário e chaves das dimensões verificados | Concluído em 06/12. [Aceite da D5 e evidências](sprint_01_d5.md) com 368.999 pedidos únicos na fato, sem ausentes, extras, duplicações ou erros de data, loja e canal |
-| 6 · 07/12 | Reconciliar SQL e Power BI | Pedidos, GMV e cancelamentos conferidos sob os mesmos filtros e datas, inclusive em um mês afetado pela inversão | Em andamento · [SQL aprovado em 07/12](sprint_01_d6.md) · Validação do Power BI pendente |
+| 6 · 07/12 | Reconciliar SQL e Power BI | Pedidos, GMV e cancelamentos conferidos sob os mesmos filtros e datas, inclusive em um mês afetado pela inversão | Em andamento · [SQL e DAX aprovados em 07/12](sprint_01_d6.md) · Aguardando cartões e horário da atualização |
 | 7 · 08/12 | Fechar a entrega | Evidências, limitações, instruções de reexecução e retrospectiva registradas | A fazer · [Planejamento da D7](sprint_01_d5_d7.md) |
 
 ## Dia 1 · Inventário das fontes

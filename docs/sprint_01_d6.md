@@ -2,7 +2,7 @@
 
 [Issue #8](https://github.com/ivan-rufino-data/projeto-delivery-sql/issues/8) · Início em 06/12/2026 · Lote `sprint01-d2` · **Em andamento**
 
-O [aceite da D5](https://github.com/ivan-rufino-data/projeto-delivery-sql/blob/a3663501f5dbbdc926dd1a05e0cc99945e3602ce/docs/sprint_01_d5.md) estabelece a referência de 368.999 pedidos. A D6 verifica se as views e os cartões mantêm esses pedidos e seus valores. A correção passou em PostgreSQL 17.6 isolado. Em 07/12/2026, a reconciliação SQL foi aprovada no banco local. A conferência do modelo e dos cartões no Power BI continua pendente.
+O [aceite da D5](https://github.com/ivan-rufino-data/projeto-delivery-sql/blob/a3663501f5dbbdc926dd1a05e0cc99945e3602ce/docs/sprint_01_d5.md) estabelece a referência de 368.999 pedidos. A D6 verifica se as views e os cartões mantêm esses pedidos e seus valores. A correção passou em PostgreSQL 17.6 isolado. Em 07/12/2026, a reconciliação SQL foi aprovada no banco local. A consulta DAX conferiu nos dois períodos. Faltam as evidências dos cartões e o horário da atualização do modelo.
 
 ## Aceite parcial · SQL em 07/12/2026
 
@@ -15,7 +15,11 @@ A [captura do diagnóstico e da conferência no pgAdmin](evidencias/sprint-01/d6
 
 A consulta de diagnóstico reproduziu 73.240 linhas excedentes e R$ 5.699.288,21 de excesso no GMV do lote. Em janeiro foram 12.187 linhas excedentes e R$ 885.702,43 de excesso. Na grade corrigida, a coluna `ids` é nula na diária porque a agregação por data não expõe IDs de pedidos. As quatro diferenças ficaram zeradas nas seis linhas.
 
-O próximo passo é confrontar esses resultados com as quatro linhas da consulta DAX no modelo atualizado e com os cartões nos dois períodos. O aceite do Power BI depende desses resultados e do registro da atualização.
+## Aceite parcial · Consulta DAX em 07/12/2026
+
+O [resultado informado no Power BI](evidencias/sprint-01/d6-dax.csv) reproduz as quatro linhas enviadas em texto. O cabeçalho segue a [consulta de conferência](../dashboard/d6_conferencia.dax). Para cada período, a 360 e a diária coincidiram com o SQL em pedidos, GMV, cancelados e taxa. As 16 diferenças foram zero. A coluna `TaxaPctBI` está em unidades percentuais. O valor 4,6 corresponde a 4,60%.
+
+A consulta verifica os totais no modelo. Ainda faltam duas capturas dos cartões com o filtro de data visível e o registro da atualização. A medida de taxa retorna uma fração e deve receber formato percentual sem multiplicação adicional por 100. Como conferência complementar, a divisão do GMV pelos pedidos dá ticket médio de R$ 105,15 no lote e R$ 91,13 em janeiro. O ticket foi calculado a partir dos totais e não integra as quatro métricas da saída DAX.
 
 ## 1. Executar no pgAdmin
 
@@ -70,4 +74,4 @@ O PBIX versionado na D5 continha 48 datas antigas na diária e 166.430 pedidos s
 
 Na raiz do projeto, a alternativa ao arquivo 02 do pgAdmin é executar `psql -h localhost -U postgres -d delivery_dw -f sql/sprint_01_d6.sql`. A entrada combina `sql/04_views.sql` e `sql/d6_validar.sql`. As consultas de diagnóstico e conferência estão em `sql/audit/sprint_01_d6_*.sql`. A consulta do modelo está em `dashboard/d6_conferencia.dax`.
 
-A execução em ambiente isolado verificou a atualização da versão anterior, a instalação com schema analítico vazio, a reexecução preservando os identificadores das views e a reversão de uma alteração simulada de um centavo por pedido. O arquivo PBIX original foi somente inspecionado. A consulta DAX aguarda execução no Power BI Desktop.
+A execução em ambiente isolado verificou a atualização da versão anterior, a instalação com schema analítico vazio, a reexecução preservando os identificadores das views e a reversão de uma alteração simulada de um centavo por pedido. O PBIX do repositório foi somente inspecionado. A evidência DAX veio da execução local no Power BI Desktop.
