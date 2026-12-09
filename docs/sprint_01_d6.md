@@ -2,7 +2,7 @@
 
 [Issue #8](https://github.com/ivan-rufino-data/projeto-delivery-sql/issues/8) · Início em 06/12/2026 · Lote `sprint01-d2` · **Em andamento**
 
-O [aceite da D5](https://github.com/ivan-rufino-data/projeto-delivery-sql/blob/a3663501f5dbbdc926dd1a05e0cc99945e3602ce/docs/sprint_01_d5.md) estabelece a referência de 368.999 pedidos. A D6 verifica se as views e os cartões mantêm esses pedidos e seus valores. A correção passou em PostgreSQL 17.6 isolado. Em 07/12/2026, a reconciliação SQL foi aprovada no banco local. A consulta DAX conferiu nos dois períodos. A primeira revisão visual identificou gráficos que mantêm o período completo quando janeiro está selecionado. A captura final do lote foi conferida em 09/12. Faltam a captura final de janeiro e o horário da atualização do modelo.
+O [aceite da D5](https://github.com/ivan-rufino-data/projeto-delivery-sql/blob/a3663501f5dbbdc926dd1a05e0cc99945e3602ce/docs/sprint_01_d5.md) estabelece a referência de 368.999 pedidos. A D6 verifica se as views e os cartões mantêm esses pedidos e seus valores. A correção passou em PostgreSQL 17.6 isolado. Em 07/12/2026, a reconciliação SQL foi aprovada no banco local. A consulta DAX conferiu nos dois períodos. A primeira revisão visual identificou gráficos que mantêm o período completo quando janeiro está selecionado. As capturas finais do lote e de janeiro confirmam o ajuste em 09/12/2026. A reconciliação e a revisão visual foram aprovadas. A data e a hora da última atualização do modelo ainda precisam ser registradas.
 
 ## Aceite parcial · SQL em 07/12/2026
 
@@ -30,13 +30,19 @@ A consulta verifica os totais no modelo. A medida de taxa retorna uma fração e
 
 Os quatro cartões conferem na precisão exibida. A saída DAX registra os valores exatos e a quantidade de cancelados, ausente nas capturas. Com janeiro selecionado, a série temporal mantém os pontos até abril e a barra de SP exibe cerca de R$ 21 milhões, acima do GMV de janeiro de todos os estados. As duas imagens não mostram o horário da atualização do modelo.
 
-Os gráficos auxiliares parecem inalterados. A causa provável é o uso de campos de tabelas agregadas que não recebem o filtro da 360. O PBIX local editado ainda precisa de conferência. O [roteiro de ajuste dos visuais](d6_ajustes_power_bi.md) descreve os campos e os testes de cada gráfico.
+Os gráficos auxiliares parecem inalterados. A causa provável é o uso de campos de tabelas agregadas que não recebem o filtro da 360. Na primeira revisão, o ajuste do PBIX local ainda estava em andamento. O [roteiro de ajuste dos visuais](d6_ajustes_power_bi.md) descreve os campos e os testes de cada gráfico.
 
 ## Revisão visual do lote · 09/12/2026
 
 Na [captura final do lote](evidencias/sprint-01/d6-painel-lote-final.webp), o período vai de 01/01 a 30/04/2021, com todos os estados e canais. Os cartões exibem GMV de R$ 38,80 Mi, 369 mil pedidos, ticket médio de R$ 105,15 e taxa de cancelamento de 4,60%. Os quatro valores conferem com a referência na precisão exibida.
 
-O eixo do gráfico de cancelamento apresenta as seis faixas em ordem crescente, de menos de 60 minutos a 180 minutos ou mais, sem prefixos numéricos. A captura de janeiro após o ajuste permitirá comparar como o gráfico responde à seleção de período.
+O eixo do gráfico de cancelamento apresenta as seis faixas em ordem crescente, de menos de 60 minutos a 180 minutos ou mais, sem prefixos numéricos.
+
+## Revisão visual de janeiro · 09/12/2026
+
+Na [captura final de janeiro](evidencias/sprint-01/d6-painel-janeiro-final.webp), o período vai de 01/01 a 31/01/2021, com todos os estados e canais. Os cartões exibem R$ 6,84 Mi de GMV, 75 mil pedidos, ticket médio de R$ 91,13 e taxa de cancelamento de 4,34%. A [conferência DAX](evidencias/sprint-01/d6-dax.csv) registra 75.027 pedidos, R$ 6.837.517,26 e 3.254 cancelados, com diferença zero frente ao DW.
+
+A série de GMV termina em 31 de janeiro. A barra de SP passa de cerca de R$ 21 milhões no lote para R$ 3,3 milhões em janeiro. No gráfico de cancelamento, a taxa da faixa de 120 a 150 minutos passa de cerca de 3% para 5%, mantendo a ordem crescente das seis faixas. Esses valores por faixa são leituras aproximadas do gráfico.
 
 ## 1. Executar no pgAdmin
 
