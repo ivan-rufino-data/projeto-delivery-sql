@@ -22,13 +22,15 @@ Etapas planejadas para o quadro **Delivery DW - Sprint 01**, com estado inicial 
 
 **Objetivo.** Confirmar que o painel apresenta os mesmos pedidos, GMV e cancelamentos apurados no DW para os mesmos filtros e datas.
 
-- [ ] Usar a fato reconciliada como referência independente. Comparar a quantidade de linhas com a de pedidos distintos em `analytics.vw_order_360` e verificar se os vínculos com pagamentos e entregas multiplicam pedidos ou valores antes da agregação em `analytics.vw_kpi_daily`.
-- [ ] Fixar a data analítica, os filtros, a regra de cancelamento e a unidade da taxa. Atualizar o modelo do Power BI e comparar pedidos, soma de `order_amount`, pedidos cancelados e taxa de cancelamento. Calcular a taxa do período pelo total de cancelados dividido pelo total de pedidos.
-- [ ] Comparar o lote completo e janeiro de 2021, mês afetado pela inversão de dia e mês. Registrar o resultado SQL, o valor no painel e a diferença para cada indicador e período.
+- [x] Usar a fato reconciliada como referência independente. Comparar a quantidade de linhas com a de pedidos distintos em `analytics.vw_order_360` e verificar se os vínculos com pagamentos e entregas multiplicam pedidos ou valores antes da agregação em `analytics.vw_kpi_daily`.
+- [x] Fixar a data analítica, os filtros, a regra de cancelamento e a unidade da taxa. Atualizar o modelo do Power BI e comparar pedidos, soma de `order_amount`, pedidos cancelados e taxa de cancelamento. Calcular a taxa do período pelo total de cancelados dividido pelo total de pedidos.
+- [x] Comparar o lote completo e janeiro de 2021, mês afetado pela inversão de dia e mês. Registrar o resultado SQL, o valor no painel e a diferença para cada indicador e período.
 
 **Aceite.** Contagens iguais, GMV igual ao centavo e taxas iguais na mesma precisão de exibição. Investigar e resolver diferenças antes do aceite.
 
 **Evidência.** Anexar o SQL, a tabela comparativa e captura do painel com período, filtros e data de atualização visíveis ou registrados.
+
+[Conferência concluída em 09/12/2026](sprint_01_d6.md).
 
 ## Sprint 01 · D7 · Documentar a entrega e fechar a Sprint 01
 

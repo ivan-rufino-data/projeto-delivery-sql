@@ -1,8 +1,10 @@
 # Sprint 01 · D6 · Conferência do DW, das views e do Power BI
 
-[Issue #8](https://github.com/ivan-rufino-data/projeto-delivery-sql/issues/8) · Início em 06/12/2026 · Lote `sprint01-d2` · **Em andamento**
+[Issue #8](https://github.com/ivan-rufino-data/projeto-delivery-sql/issues/8) · Início em 06/12/2026 · Lote `sprint01-d2` · **Concluída em 09/12/2026**
 
-O [aceite da D5](https://github.com/ivan-rufino-data/projeto-delivery-sql/blob/a3663501f5dbbdc926dd1a05e0cc99945e3602ce/docs/sprint_01_d5.md) estabelece a referência de 368.999 pedidos. A D6 verifica se as views e os cartões mantêm esses pedidos e seus valores. A correção passou em PostgreSQL 17.6 isolado. Em 07/12/2026, a reconciliação SQL foi aprovada no banco local. A consulta DAX conferiu nos dois períodos. A primeira revisão visual identificou gráficos que mantêm o período completo quando janeiro está selecionado. As capturas finais do lote e de janeiro confirmam o ajuste em 09/12/2026. A reconciliação e a revisão visual foram aprovadas. A data e a hora da última atualização do modelo ainda precisam ser registradas.
+O [aceite da D5](https://github.com/ivan-rufino-data/projeto-delivery-sql/blob/a3663501f5dbbdc926dd1a05e0cc99945e3602ce/docs/sprint_01_d5.md) estabelece a referência de 368.999 pedidos. A D6 verifica se as views e os cartões mantêm esses pedidos e seus valores. A correção passou em PostgreSQL 17.6 isolado. Em 07/12/2026, a reconciliação SQL foi aprovada no banco local. A consulta DAX conferiu nos dois períodos. A primeira revisão visual identificou gráficos que mantêm o período completo quando janeiro está selecionado. As capturas finais do lote e de janeiro confirmam o ajuste em 09/12/2026. A reconciliação e a revisão visual foram aprovadas.
+
+**Última atualização do modelo no Power BI Desktop** em 09/12/2026 às 11h52, conforme informado por Ivan Rufino. O aceite reúne o SQL, a saída DAX e as capturas da versão local do painel. O PBIX versionado corresponde à versão anterior aos ajustes.
 
 ## Aceite parcial · SQL em 07/12/2026
 
