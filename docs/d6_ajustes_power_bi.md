@@ -34,25 +34,43 @@ D6 Ciclo médio (min) =
 AVERAGE ( 'analytics vw_order_360'[cycle_time] )
 ```
 
-Na mesma tabela, escolha **Nova coluna** para a faixa. Os prefixos mantêm a ordem dos intervalos quando o visual está classificado pela categoria em ordem crescente.
+Na mesma tabela, escolha **Nova coluna** para criar a ordem dos intervalos a partir do tempo de ciclo.
 
 ```dax
-D6 Faixa de ciclo =
+D6 Ordem da faixa =
 VAR Minutos = 'analytics vw_order_360'[cycle_time]
 RETURN
     SWITCH (
         TRUE (),
         ISBLANK ( Minutos ), BLANK (),
-        Minutos < 60,  "1 · < 60 min",
-        Minutos < 90,  "2 · 60 a < 90 min",
-        Minutos < 120, "3 · 90 a < 120 min",
-        Minutos < 150, "4 · 120 a < 150 min",
-        Minutos < 180, "5 · 150 a < 180 min",
-        "6 · 180 min ou mais"
+        Minutos < 60,  1,
+        Minutos < 90,  2,
+        Minutos < 120, 3,
+        Minutos < 150, 4,
+        Minutos < 180, 5,
+        6
     )
 ```
 
-Se o editor usar separadores locais, troque as vírgulas entre argumentos por ponto e vírgula. No filtro **deste visual** da taxa por faixa, exclua o valor em branco. Mantenha a taxa em formato percentual, sem multiplicação adicional por 100. Essas duas expressões complementares precisam ser verificadas no PBIX local.
+Edite a coluna calculada `D6 Faixa de ciclo` que já está no eixo X. Caso esteja montando o gráfico pela primeira vez, crie essa coluna. A fórmula usa a ordem acima para exibir o rótulo de cada faixa.
+
+```dax
+D6 Faixa de ciclo =
+SWITCH (
+    'analytics vw_order_360'[D6 Ordem da faixa],
+    1, "<60",
+    2, "60–<90",
+    3, "90–<120",
+    4, "120–<150",
+    5, "150–<180",
+    6, "≥180",
+    BLANK ()
+)
+```
+
+Na exibição Relatório, selecione `D6 Faixa de ciclo` no painel Dados e use **Ferramentas de coluna → Classificar por coluna → D6 Ordem da faixa**. No menu do visual, escolha **Classificar por → D6 Faixa de ciclo → Crescente**. O eixo X usa somente a coluna de texto. Use **Tempo de ciclo (min)** no título do eixo para informar a unidade uma única vez. [Documentação sobre classificação de colunas](https://learn.microsoft.com/pt-br/power-bi/create-reports/desktop-sort-by-column)
+
+Se o editor usar separadores locais, troque as vírgulas entre argumentos por ponto e vírgula. No filtro **deste visual** da taxa por faixa, exclua o valor em branco. Mantenha a taxa em formato percentual e confira a sequência das seis faixas no PBIX local.
 
 ## 4. Conferir antes de capturar
 
