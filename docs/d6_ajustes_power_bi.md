@@ -68,7 +68,13 @@ SWITCH (
 )
 ```
 
-Na exibição Relatório, selecione `D6 Faixa de ciclo` no painel Dados e use **Ferramentas de coluna → Classificar por coluna → D6 Ordem da faixa**. No menu do visual, escolha **Classificar por → D6 Faixa de ciclo → Crescente**. O eixo X usa somente a coluna de texto. Use **Tempo de ciclo (min)** no título do eixo para informar a unidade uma única vez. [Documentação sobre classificação de colunas](https://learn.microsoft.com/pt-br/power-bi/create-reports/desktop-sort-by-column)
+Em 09/12/2026, Ivan confirmou a seguinte configuração de ordenação no painel:
+
+1. Mantenha `D6 Faixa de ciclo` no eixo X e `[D6 Taxa de cancelamento]` no eixo Y.
+2. Adicione `D6 Ordem da faixa` a **Dicas de ferramenta** e escolha a agregação **Mínimo**.
+3. Nos três pontos do gráfico, escolha **Classificar eixo → Mínimo de D6 Ordem da faixa → Crescente**.
+
+Cada pedido dentro de uma faixa tem a mesma chave de ordem. O mínimo recupera essa chave de 1 a 6 para ordenar as barras. O eixo exibe apenas os intervalos, de `<60` a `≥180`, com **Tempo de ciclo (min)** no título.
 
 Se o editor usar separadores locais, troque as vírgulas entre argumentos por ponto e vírgula. No filtro **deste visual** da taxa por faixa, exclua o valor em branco. Mantenha a taxa em formato percentual e confira a sequência das seis faixas no PBIX local.
 
