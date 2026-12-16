@@ -91,3 +91,47 @@ BEGIN
   END IF;
 END
 $views$;
+
+
+-- =====================================================
+-- D7 | NC-002
+-- VIEW: vw_gmv_net_daily
+-- Granularidade: uma linha por data.
+-- Dependencia: analytics.vw_order_360.
+-- Objetivo: garantir a reproducibilidade do Power BI.
+-- =====================================================
+
+CREATE OR REPLACE VIEW analytics.vw_gmv_net_daily AS
+
+SELECT
+    order_date,
+
+    COUNT(*) AS orders,
+
+    SUM(
+        CASE
+            WHEN order_status = 'FINISHED' THEN 1
+            ELSE 0
+        END
+    ) AS finished_orders,
+
+    SUM(
+        CASE
+            WHEN order_status = 'CANCELED' THEN 1
+            ELSE 0
+        END
+    ) AS canceled_orders,
+
+    SUM(order_amount) AS gross_gmv,
+
+    SUM(
+        CASE
+            WHEN order_status = 'FINISHED'
+                THEN order_amount
+            ELSE 0::numeric
+        END
+    ) AS net_gmv
+
+FROM analytics.vw_order_360
+
+GROUP BY order_date;
