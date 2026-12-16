@@ -4,7 +4,7 @@
 
 **Revisão de 16/12/2026** · Branch `sprint-01/data-reliability` · Lote `sprint01-d2` · Aceite local por Ivan Rufino
 
-**Decisão de entrega** · Escopo funcional congelado. As issues #3 a #8 estão concluídas. A reprodução técnica de G1 a G7 foi aprovada. A atualização da G8 foi confirmada em **15/12/2026 às 13h08** e os indicadores foram reportados como corretos. Falta anexar a saída DAX dessa execução para concluir o aceite documental da G8. A issue #9 permanece aberta para a formalização.
+**Decisão de entrega** · Escopo funcional congelado. As issues #3 a #8 estão concluídas. A reprodução técnica de G1 a G7 foi aprovada. A atualização da G8 foi confirmada em **15/12/2026 às 13h08** e os indicadores foram reportados como corretos. O [CSV da G8](evidencias/sprint-01/d7-g8-dax.csv) comprova o aceite numérico, com **16 de 16 comparações sem divergência**. A issue #9 permanece aberta para a formalização.
 
 A Sprint 01 recuperou a cobertura dos 229.170 pedidos ausentes na carga anterior. O DW passou a representar todos os 368.999 pedidos da fonte, um por ID. No mesmo conjunto de pedidos, a correção das junções retirou 73.240 linhas excedentes e R$ 5.699.288,21 de dupla contagem no GMV. O [relatório de qualidade](data_quality_report.md) separa a investigação da carga histórica do teste das junções.
 
@@ -53,21 +53,21 @@ O novo contrato diário separa 352.020 pedidos finalizados e 16.979 cancelados. 
 | Atualização do modelo | 09/12/2026 às 11h52 | **15/12/2026 às 13h08**, horário local informado por Ivan Rufino |
 | Resultado visual | [Lote](evidencias/sprint-01/d6-painel-lote-final.webp) e [janeiro](evidencias/sprint-01/d6-painel-janeiro-final.webp) aprovados após os ajustes de filtros | Atualização e indicadores corretos informados pelo responsável após a correção local da NC-002 |
 | Resultado SQL | [Diagnóstico e seis linhas de reconciliação](evidencias/sprint-01/d6-sql.webp) | Diferenças SQL zeradas na reprodução, conforme registro operacional |
-| Resultado DAX | [CSV da D6](evidencias/sprint-01/d6-dax.csv) com 4 linhas e 16 diferenças zeradas | **Pendente de comprovação**. Falta a saída da execução da G8 |
-| Decisão | D6 aceita | Horário e confirmação visual registrados. Aceite numérico documental em aberto |
+| Resultado DAX | [CSV da D6](evidencias/sprint-01/d6-dax.csv) com 4 linhas e 16 diferenças zeradas | [CSV da G8](evidencias/sprint-01/d7-g8-dax.csv) com 4 linhas e 16 diferenças zeradas |
+| Decisão | D6 aceita | Aceite numérico aprovado. Atualização e conferência visual informadas pelo responsável |
 
 A atualização local da G8 antecede o commit de 16/12 que versionou a correção. O horário do commit identifica a publicação do SQL e não substitui o horário da atualização. O PBIX de `c82d1be` também antecede essa atualização.
 
-### Referência para conferir a saída da G8
+### Resultado da conferência da G8
 
 | Recorte | Pedidos | GMV bruto | Cancelados | Taxa | Ticket de controle |
 |---|---:|---:|---:|---:|---:|
 | 01/01 a 30/04/2021 | 368.999 | R$ 38.800.730,73 | 16.979 | 4,60% | R$ 105,15 |
 | 01/01 a 31/01/2021 | 75.027 | R$ 6.837.517,26 | 3.254 | 4,34% | R$ 91,13 |
 
-A tabela é a referência SQL. Para completar a G8, vincule a saída observada da [consulta DAX](../dashboard/d6_conferencia.dax) à [issue #9](https://github.com/ivan-rufino-data/projeto-delivery-sql/issues/9), em CSV ou captura legível. Identifique a atualização e o banco correspondente. Devem existir os quatro pares distintos entre os dois períodos e as origens 360 e Diária. Exija `DifPedidos`, `DifGMV`, `DifCancelados` e `DifPP` iguais a zero em cada linha. O ticket é conferido separadamente.
+A tabela resume os resultados da 360 e da Diária. Cada origem produziu uma linha para o lote e outra para janeiro. As quatro linhas foram confrontadas com a [referência SQL da D6](sprint_01_d6.md) para o lote `sprint01-d2`. Pedidos, GMV, cancelados e taxa coincidem em todos os recortes. As colunas `DifPedidos`, `DifGMV`, `DifCancelados` e `DifPP` são zero em cada linha. O ticket foi calculado à parte por GMV ÷ pedidos e fica fora das 16 comparações.
 
-Se a saída original não estiver disponível, mantenha o registro como pendente até obter uma evidência datada. Uma conferência posterior deve trazer sua própria data de execução. Preserve o CSV da D6 e o horário de atualização já informado.
+**Origem da evidência** · Ivan Rufino forneceu as quatro linhas em texto, recebidas em 16/12/2026. O [CSV da G8](evidencias/sprint-01/d7-g8-dax.csv) preserva os valores e a ordem enviados, com cabeçalho da [consulta DAX](../dashboard/d6_conferencia.dax) e separador por vírgula. O arquivo da D6 permanece intacto. O resultado DAX não inclui banco nem horário de execução. A reprodução SQL foi feita em `delivery_dw_d7_test`. A data de recebimento da saída e a atualização do modelo em 15/12 às 13h08 são registros distintos.
 
 ## Critérios para encerrar a issue #9
 
@@ -76,8 +76,8 @@ Se a saída original não estiver disponível, mantenha o registro como pendente
 - [x] Explicar granularidade, fórmulas, calendário e limites de interpretação no [dicionário](business_rules.md).
 - [x] Comparar cenários, identificar causas comprovadas e separar hipóteses no [relatório](data_quality_report.md).
 - [x] Vincular o aceite D6 e registrar a hora da atualização da G8, as não conformidades e as correções.
-- [ ] Anexar e conferir a evidência DAX da G8. Registrar o resultado numérico na issue.
-- [ ] Registrar na issue o link permanente do commit de documentação publicado e a revisão da branch ou o PR correspondente.
+- [x] Registrar e conferir a evidência DAX da G8 nos dois períodos e nas duas origens.
+- [ ] Vincular à issue #9 o commit publicado, a evidência da G8 e a revisão da branch ou o PR correspondente.
 - [ ] Após a conferência final, encerrar a issue como **Completed** e confirmar o cartão da D7 em **Done** no projeto **Delivery DW - Sprint 01**.
 
 A entrega documental usa a branch da sprint. A integração à `main` e o encerramento do quadro são decisões separadas. Esta revisão preserva as cargas, os testes e os commits anteriores.

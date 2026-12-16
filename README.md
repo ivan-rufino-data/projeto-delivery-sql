@@ -27,7 +27,7 @@ O excesso de R$ 5,70 milhões mede o efeito da junção anterior **sobre a mesma
 
 [Comparar com janeiro](docs/evidencias/sprint-01/d6-painel-janeiro-final.webp) · [Abrir o arquivo do Power BI](dashboard/delivery_dashboard.pbix) · [Ver a consulta DAX](dashboard/d6_conferencia.dax) · [Conferir os valores exatos da D6](docs/evidencias/sprint-01/d6-dax.csv)
 
-Use a aba **Painel Executivo** do PBIX. A aba legada `Página 1` fica fora do aceite. As capturas acima documentam a D6. O [registro da D7](docs/sprint_01_d7.md#aceite-do-power-bi) informa a atualização da G8 em 15/12/2026 às 13h08. A saída DAX dessa execução ainda precisa ser anexada.
+Use a aba **Painel Executivo** do PBIX. A aba legada `Página 1` fica fora do aceite. As capturas acima documentam a D6. O [registro da D7](docs/sprint_01_d7.md#aceite-do-power-bi) informa a atualização da G8 em 15/12/2026 às 13h08. A [conferência DAX da G8](docs/evidencias/sprint-01/d7-g8-dax.csv) confirmou os dois períodos nas duas origens, com todas as 16 diferenças iguais a zero.
 
 ## Arquitetura e decisões de engenharia
 
