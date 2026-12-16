@@ -15,12 +15,16 @@ As entradas da D5 e da D6 usam `\ir` do `psql` para incluir scripts relativos ao
 
 ## 1. Obter os arquivos e preparar a sessão
 
-Para uma cópia nova, escolha uma pasta de trabalho e execute o bloco abaixo. Se já tiver o repositório, comece na raiz correspondente à branch da sprint. Use a mesma sessão do PowerShell até concluir o roteiro.
+Para uma cópia nova, escolha uma pasta de trabalho e execute o bloco abaixo. O roteiro usa a tag `v1.0.0` quando disponível. Na ausência da tag, usa a revisão do [aceite da G8](sprint_01_d7.md). As duas referências preservam o mesmo código do pipeline. Se já tiver uma dessas revisões, comece na raiz da cópia existente. Use a mesma sessão do PowerShell até concluir o roteiro.
 
 ```powershell
-git clone --single-branch --branch sprint-01/data-reliability https://github.com/ivan-rufino-data/projeto-delivery-sql.git delivery-dw-repro
+git clone --no-checkout https://github.com/ivan-rufino-data/projeto-delivery-sql.git delivery-dw-repro
 if ($LASTEXITCODE -ne 0) { throw 'Falha ao clonar o projeto.' }
-Set-Location .\delivery-dw-repro
+Set-Location .\delivery-dw-repro -ErrorAction Stop
+$revisao = 'a5a5227d82270105dfbd48fddf36d37fa22c6aed'
+if (git tag --list 'v1.0.0') { $revisao = 'refs/tags/v1.0.0' }
+git checkout --detach $revisao
+if ($LASTEXITCODE -ne 0) { throw 'A revisão da Sprint 01 não está disponível.' }
 git rev-parse HEAD
 Get-ChildItem -LiteralPath .\data\raw -File -Filter '*.csv' | Select-Object Name, Length
 ```

@@ -2,9 +2,11 @@
 
 [Visão do projeto](../README.md) · [Manual operacional](pipeline_runbook.md) · [Qualidade](data_quality_report.md) · [Regras de negócio](business_rules.md) · [Issue #9](https://github.com/ivan-rufino-data/projeto-delivery-sql/issues/9)
 
-**Revisão de 16/12/2026** · Branch `sprint-01/data-reliability` · Lote `sprint01-d2` · Aceite local por Ivan Rufino
+**Sprint encerrada em 16/12/2026** · Branch `sprint-01/data-reliability` · Lote `sprint01-d2` · Aceite por Ivan Rufino
 
-**Decisão de entrega** · G1 a G8 aprovadas. Escopo funcional congelado e issues #3 a #8 concluídas. A atualização da G8 foi confirmada em **15/12/2026 às 13h08** e os indicadores foram reportados como corretos. O [CSV da G8](evidencias/sprint-01/d7-g8-dax.csv) comprova o aceite numérico, com **16 de 16 comparações sem divergência**. A issue #9 permanece aberta para a formalização.
+**Resultado** · G1 a G8 aprovadas e sete issues concluídas (#3 a #9). O [CSV da G8](evidencias/sprint-01/d7-g8-dax.csv) registra **16 de 16 comparações sem divergência** entre o Power BI e a referência SQL. O escopo funcional da Sprint 01 está congelado.
+
+**Encerramento** · Em 16/12/2026 às 12h40, horário de Brasília, Ivan Rufino publicou o [comentário de aceite](https://github.com/ivan-rufino-data/projeto-delivery-sql/issues/9#issuecomment-7776492736) e encerrou a [issue #9 como concluída](https://github.com/ivan-rufino-data/projeto-delivery-sql/issues/9#event-39599703812). O histórico registra a mudança automática de status dois segundos depois. Ivan confirmou o cartão da D7 em **Done** no quadro privado **Delivery DW - Sprint 01**.
 
 A Sprint 01 recuperou a cobertura dos 229.170 pedidos ausentes na carga anterior. O DW passou a representar todos os 368.999 pedidos da fonte, um por ID. No mesmo conjunto de pedidos, a correção das junções retirou 73.240 linhas excedentes e R$ 5.699.288,21 de dupla contagem no GMV. O [relatório de qualidade](data_quality_report.md) separa a investigação da carga histórica do teste das junções.
 
@@ -69,7 +71,7 @@ A tabela resume os resultados da 360 e da Diária. Cada origem produziu uma linh
 
 **Origem da evidência** · As quatro linhas foram recebidas em texto em 16/12/2026. O [CSV da G8](evidencias/sprint-01/d7-g8-dax.csv) preserva os valores e a ordem enviados, com cabeçalho da [consulta DAX](../dashboard/d6_conferencia.dax) e separador por vírgula. O arquivo da D6 permanece intacto. Ivan Rufino confirmou a conexão do modelo ao banco `delivery_dw_d7_test` e a execução da consulta DAX em **16/12/2026 às 12h25**, horário local.
 
-## Critérios para encerrar a issue #9
+## Critérios atendidos no encerramento da issue #9
 
 - [x] Consolidar arquitetura, dependências e competências demonstradas no [README](../README.md).
 - [x] Registrar comandos, verificações por etapa, rejeições, regras de retomada e consulta das duas execuções no [manual](pipeline_runbook.md).
@@ -77,10 +79,10 @@ A tabela resume os resultados da 360 e da Diária. Cada origem produziu uma linh
 - [x] Comparar cenários, identificar causas comprovadas e separar hipóteses no [relatório](data_quality_report.md).
 - [x] Vincular o aceite D6 e registrar a hora da atualização da G8, as não conformidades e as correções.
 - [x] Registrar e conferir a evidência DAX da G8 nos dois períodos e nas duas origens.
-- [ ] Vincular à issue #9 o commit publicado, a evidência da G8 e a revisão da branch ou o PR correspondente.
-- [ ] Após a conferência final, encerrar a issue como **Completed** e confirmar o cartão da D7 em **Done** no projeto **Delivery DW - Sprint 01**.
+- [x] Vincular à issue #9 a [revisão publicada da sprint](https://github.com/ivan-rufino-data/projeto-delivery-sql/commit/a5a5227d82270105dfbd48fddf36d37fa22c6aed), a evidência da G8 e a documentação.
+- [x] Encerrar a issue como **Completed** e confirmar o cartão da D7 em **Done**.
 
-A entrega documental usa a branch da sprint. A integração à `main` e o encerramento do quadro são decisões separadas. Esta revisão preserva as cargas, os testes e os commits anteriores.
+O aceite se refere ao lote e ao modelo identificados neste registro. A revisão de encerramento atualiza a documentação e preserva os resultados das cargas e auditorias.
 
 ## Retrospectiva e backlog proposto para a Sprint 02
 

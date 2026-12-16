@@ -1,12 +1,12 @@
 # Delivery DW
 
-**PostgreSQL · Python · Power BI**
+**PostgreSQL · Python · Power BI** · Janeiro a abril de 2021
 
-Confiabilidade dos indicadores de uma operação de delivery · Janeiro a abril de 2021
+Pipeline de dados para acompanhar pedidos, valor bruto movimentado (GMV) e cancelamentos de uma operação de delivery. A [Sprint 01](docs/sprint_01.md) foi encerrada em 16/12/2026 com as sete etapas concluídas.
 
-Quantos pedidos entraram na operação e qual foi o valor bruto movimentado? A importação histórica tinha **559.316 linhas**, mas cobria apenas **37,89% dos pedidos** da fonte. Mesmo com a carga corrigida, juntar entregas e pagamentos diretamente ao pedido inflava o GMV em **R$ 5.699.288,21** no lote de referência.
+A importação histórica tinha **559.316 linhas**, mas cobria apenas **37,89% dos pedidos** da fonte. Mesmo com a carga corrigida, juntar entregas e pagamentos diretamente ao pedido inflava o GMV em **R$ 5.699.288,21** no lote de referência.
 
-O projeto resolve os dois problemas em etapas. Primeiro, reconcilia cada arquivo com o banco. Depois, mantém uma linha por pedido até o cálculo das métricas. Os **368.999 pedidos** da fonte chegaram ao DW com IDs únicos. A validação da D6 encontrou **zero diferenças em 16 comparações** entre os resultados DAX e a referência SQL.
+O pipeline reconcilia cada arquivo com o banco e agrega entregas e pagamentos antes de calcular os indicadores. Os **368.999 pedidos** da fonte chegaram ao Data Warehouse com IDs únicos. Na [validação final](https://github.com/ivan-rufino-data/projeto-delivery-sql/issues/9#issuecomment-7776492736), os resultados do Power BI coincidiram com a referência SQL nas **16 comparações**.
 
 [Ver o painel](#painel-executivo) · [Reproduzir o pipeline](docs/pipeline_runbook.md) · [Consultar as métricas](docs/business_rules.md) · [Examinar as evidências](docs/data_quality_report.md) · [Consultar o aceite da sprint](docs/sprint_01_d7.md)
 

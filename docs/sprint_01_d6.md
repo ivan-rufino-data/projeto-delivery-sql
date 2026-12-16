@@ -4,7 +4,7 @@
 
 O [aceite da D5](https://github.com/ivan-rufino-data/projeto-delivery-sql/blob/a3663501f5dbbdc926dd1a05e0cc99945e3602ce/docs/sprint_01_d5.md) estabelece a referência de 368.999 pedidos. A D6 verifica se as views e os cartões mantêm esses pedidos e seus valores. A correção passou em PostgreSQL 17.6 isolado. Em 07/12/2026, a reconciliação SQL foi aprovada no banco local. A consulta DAX conferiu nos dois períodos. A primeira revisão visual identificou gráficos que mantêm o período completo quando janeiro está selecionado. As capturas finais do lote e de janeiro confirmam o ajuste em 09/12/2026. A reconciliação e a revisão visual foram aprovadas.
 
-**Última atualização do modelo no Power BI Desktop** em 09/12/2026 às 11h52, conforme informado por Ivan Rufino. O aceite reúne o SQL, a saída DAX e as capturas da versão local do painel. O PBIX versionado corresponde à versão anterior aos ajustes.
+**Atualização do modelo na D6** em 09/12/2026 às 11h52, conforme informado por Ivan Rufino. O aceite reúne o SQL, a saída DAX e as capturas da versão local do painel. O [PBIX reconciliado](../dashboard/delivery_dashboard.pbix) foi versionado posteriormente, em [c82d1be](https://github.com/ivan-rufino-data/projeto-delivery-sql/commit/c82d1be1dd7d63e6de92ec1ef808c03b893077ed). A [D7](sprint_01_d7.md#aceite-do-power-bi) registra a nova conferência de dezembro.
 
 ## Aceite parcial · SQL em 07/12/2026
 

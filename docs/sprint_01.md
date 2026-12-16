@@ -1,10 +1,12 @@
 # Sprint 01 — Data Reliability & Pipeline Refactoring
 
-**Projeto** Delivery DW · **Período planejado** 02 a 08/12/2026 · **Capacidade estimada** 26 horas · **Estado** em andamento
+**Projeto** Delivery DW · **Período planejado** 02 a 08/12/2026 · **Capacidade estimada** 26 horas · **Encerrada em 16/12/2026**
+
+As sete etapas foram concluídas. O [registro final da D7](sprint_01_d7.md) reúne os resultados, as duas não conformidades resolvidas, o aceite do Power BI e a retrospectiva. Para reproduzir o lote, siga o [manual operacional](pipeline_runbook.md).
 
 **Meta** Rastrear os sete arquivos até a camada RAW, demonstrar que cada linha recebe um destino e que reprocessar o mesmo lote preserva o resultado. Para pedidos, a referência desta versão é 368.999 IDs. A reconciliação de pedidos e das datas operacionais precede a validação de GMV, pedidos por dia e cancelamentos no Power BI.
 
-## Quadro do sprint
+## Quadro da sprint
 
 | Dia | Trabalho | Critério de aceite | Situação |
 |---|---|---|---|
@@ -14,7 +16,7 @@
 | 4 · 05/12 | Reexecutar o mesmo lote | Mesmos IDs e valores no destino, sem duplicações. As duas execuções ficam identificáveis no histórico | Concluído em 04/12. [Aceite da D4 no delivery_dw](sprint_01_d4.md) com duas execuções e 21 comparações sem diferenças nos sete arquivos |
 | 5 · 06/12 | Reconciliar staging e DW | Pedidos válidos e fato conciliados por ID. Calendário e chaves das dimensões verificados | Concluído em 06/12. [Aceite da D5 e evidências](sprint_01_d5.md) com 368.999 pedidos únicos na fato, sem ausentes, extras, duplicações ou erros de data, loja e canal |
 | 6 · 07/12 | Reconciliar SQL e Power BI | Pedidos, GMV e cancelamentos conferidos sob os mesmos filtros e datas, inclusive em um mês afetado pela inversão | Concluído em 09/12. [Aceite da D6](sprint_01_d6.md) com SQL e DAX reconciliados e filtros conferidos no [lote](evidencias/sprint-01/d6-painel-lote-final.webp) e em [janeiro](evidencias/sprint-01/d6-painel-janeiro-final.webp). Modelo atualizado em 09/12/2026 às 11h52 |
-| 7 · 08/12 | Fechar a entrega | Evidências, limitações, instruções de reexecução e retrospectiva registradas | A fazer · [Planejamento da D7](sprint_01_d5_d7.md) |
+| 7 · 08/12 | Fechar a entrega | Evidências, limitações, instruções de reexecução e retrospectiva registradas | Concluído em 16/12. [G1 a G8 aprovadas](sprint_01_d7.md), [aceite publicado na issue #9](https://github.com/ivan-rufino-data/projeto-delivery-sql/issues/9#issuecomment-7776492736) e cartão em Done |
 
 ## Dia 1 · Inventário das fontes
 
@@ -45,7 +47,7 @@ Usei o motor PostgreSQL 17.5 via PGlite, a definição de `raw.orders` do reposi
 
 **Um pedido aceito com a data errada.** O pedido `68553373` contém `1/2/2021 12:00:05 AM`. O calendário do arquivo indica 2 de janeiro. A carga DMY gravou 1º de fevereiro. Assim, conferir apenas o total de pedidos aceitos deixaria passar um erro nos agregados mensais.
 
-**Duas exceções na própria fonte.** Em MDY, o evento do pedido `73891911` ocorre em 27/01 e os campos separados indicam 26/01. Para `87132912`, os valores são 31/03 e 30/03. Os eventos estão à meia-noite. A regra para escolher a data analítica fica para o dia 3.
+**Duas exceções na própria fonte.** Em MDY, o evento do pedido `73891911` ocorre em 27/01 e os campos separados indicam 26/01. Para `87132912`, os valores são 31/03 e 30/03. Os eventos estão à meia-noite. Na [D3](sprint_01_d3.md), a data do evento prevaleceu e os dois alertas foram preservados.
 
 **Comparação concluída em 02/12.** DMY com descarte de erros de conversão reproduziu os mesmos totais de IDs presentes, ausentes e com data divergente observados no banco. Ivan confirmou a importação pelo pgAdmin e a indisponibilidade do histórico. O comando original, o tratamento de erros e a quantidade de execuções permanecem indeterminados. As quatro ocorrências por ID foram medidas separadamente no banco.
 
