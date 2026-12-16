@@ -4,7 +4,7 @@
 
 **Revisão de 16/12/2026** · Branch `sprint-01/data-reliability` · Lote `sprint01-d2` · Aceite local por Ivan Rufino
 
-**Decisão de entrega** · Escopo funcional congelado. As issues #3 a #8 estão concluídas. A reprodução técnica de G1 a G7 foi aprovada. A atualização da G8 foi confirmada em **15/12/2026 às 13h08** e os indicadores foram reportados como corretos. O [CSV da G8](evidencias/sprint-01/d7-g8-dax.csv) comprova o aceite numérico, com **16 de 16 comparações sem divergência**. A issue #9 permanece aberta para a formalização.
+**Decisão de entrega** · G1 a G8 aprovadas. Escopo funcional congelado e issues #3 a #8 concluídas. A atualização da G8 foi confirmada em **15/12/2026 às 13h08** e os indicadores foram reportados como corretos. O [CSV da G8](evidencias/sprint-01/d7-g8-dax.csv) comprova o aceite numérico, com **16 de 16 comparações sem divergência**. A issue #9 permanece aberta para a formalização.
 
 A Sprint 01 recuperou a cobertura dos 229.170 pedidos ausentes na carga anterior. O DW passou a representar todos os 368.999 pedidos da fonte, um por ID. No mesmo conjunto de pedidos, a correção das junções retirou 73.240 linhas excedentes e R$ 5.699.288,21 de dupla contagem no GMV. O [relatório de qualidade](data_quality_report.md) separa a investigação da carga histórica do teste das junções.
 
@@ -54,7 +54,7 @@ O novo contrato diário separa 352.020 pedidos finalizados e 16.979 cancelados. 
 | Resultado visual | [Lote](evidencias/sprint-01/d6-painel-lote-final.webp) e [janeiro](evidencias/sprint-01/d6-painel-janeiro-final.webp) aprovados após os ajustes de filtros | Atualização e indicadores corretos informados pelo responsável após a correção local da NC-002 |
 | Resultado SQL | [Diagnóstico e seis linhas de reconciliação](evidencias/sprint-01/d6-sql.webp) | Diferenças SQL zeradas na reprodução, conforme registro operacional |
 | Resultado DAX | [CSV da D6](evidencias/sprint-01/d6-dax.csv) com 4 linhas e 16 diferenças zeradas | [CSV da G8](evidencias/sprint-01/d7-g8-dax.csv) com 4 linhas e 16 diferenças zeradas |
-| Decisão | D6 aceita | Aceite numérico aprovado. Atualização e conferência visual informadas pelo responsável |
+| Decisão | D6 aceita | G8 aprovada. Banco e horários confirmados pelo responsável |
 
 A atualização local da G8 antecede o commit de 16/12 que versionou a correção. O horário do commit identifica a publicação do SQL e não substitui o horário da atualização. O PBIX de `c82d1be` também antecede essa atualização.
 
@@ -67,7 +67,7 @@ A atualização local da G8 antecede o commit de 16/12 que versionou a correçã
 
 A tabela resume os resultados da 360 e da Diária. Cada origem produziu uma linha para o lote e outra para janeiro. As quatro linhas foram confrontadas com a [referência SQL da D6](sprint_01_d6.md) para o lote `sprint01-d2`. Pedidos, GMV, cancelados e taxa coincidem em todos os recortes. As colunas `DifPedidos`, `DifGMV`, `DifCancelados` e `DifPP` são zero em cada linha. O ticket foi calculado à parte por GMV ÷ pedidos e fica fora das 16 comparações.
 
-**Origem da evidência** · Ivan Rufino forneceu as quatro linhas em texto, recebidas em 16/12/2026. O [CSV da G8](evidencias/sprint-01/d7-g8-dax.csv) preserva os valores e a ordem enviados, com cabeçalho da [consulta DAX](../dashboard/d6_conferencia.dax) e separador por vírgula. O arquivo da D6 permanece intacto. O resultado DAX não inclui banco nem horário de execução. A reprodução SQL foi feita em `delivery_dw_d7_test`. A data de recebimento da saída e a atualização do modelo em 15/12 às 13h08 são registros distintos.
+**Origem da evidência** · As quatro linhas foram recebidas em texto em 16/12/2026. O [CSV da G8](evidencias/sprint-01/d7-g8-dax.csv) preserva os valores e a ordem enviados, com cabeçalho da [consulta DAX](../dashboard/d6_conferencia.dax) e separador por vírgula. O arquivo da D6 permanece intacto. Ivan Rufino confirmou a conexão do modelo ao banco `delivery_dw_d7_test` e a execução da consulta DAX em **16/12/2026 às 12h25**, horário local.
 
 ## Critérios para encerrar a issue #9
 
