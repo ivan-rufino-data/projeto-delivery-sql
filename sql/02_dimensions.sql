@@ -1,32 +1,28 @@
--- =====================================================
--- SCHEMA: dw
--- OBJETIVO:
--- Armazenar tabelas dimensionais e fatos
--- modeladas para análise.
--- =====================================================
-
+-- Sprint 01 · D5 · Executar junto com 03_facts.sql na mesma transação.
+-- A trava é a mesma da ingestão, conversão e reexecução da sprint.
+SELECT pg_advisory_xact_lock(hashtext('delivery_dw.raw_texto'));
 CREATE SCHEMA IF NOT EXISTS dw;
 
--- =====================================================
--- TABLE: dw.dim_date
--- OBJETIVO:
--- Armazenar atributos temporais derivados
--- da data de criação dos pedidos.
---
--- GRANULARIDADE:
--- 1 linha por data.
---
--- TIPO:
--- Dimensão de tempo.
--- =====================================================
+DO $origem$
+BEGIN
+  IF EXISTS (
+    WITH inventario(nome_arquivo, linhas) AS (
+      VALUES ('channels.csv', 40), ('deliveries.csv', 378843), ('drivers.csv', 4824),
+             ('hubs.csv', 32), ('orders.csv', 368999), ('payments.csv', 400834), ('stores.csv', 951)
+    ), lote AS (
+      SELECT * FROM staging.d3_reconciliacao WHERE lote = 'sprint01-d2'
+    )
+    SELECT 1 FROM inventario i FULL JOIN lote l USING (nome_arquivo)
+    WHERE i.linhas IS DISTINCT FROM l.linhas_fonte OR l.linhas_raw <> l.linhas_fonte
+       OR l.validos + l.rejeitados <> l.linhas_raw OR l.ausentes <> 0 OR l.extras <> 0
+       OR l.classificacoes_duplicadas <> 0
+  ) THEN
+    RAISE EXCEPTION 'D5 interrompida. Confira a reconciliação dos sete arquivos de sprint01-d2 na D3.';
+  END IF;
+END
+$origem$;
 
-DROP TABLE IF EXISTS dw.dim_date CASCADE;
-
--- =====================================================
--- CRIAÇÃO DA DIMENSÃO DE TEMPO
--- =====================================================
-
-CREATE TABLE dw.dim_date (
+CREATE TABLE IF NOT EXISTS dw.dim_date (
   date_key DATE PRIMARY KEY,
   year INT NOT NULL,
   month INT NOT NULL,
@@ -34,39 +30,22 @@ CREATE TABLE dw.dim_date (
   dow INT NOT NULL
 );
 
--- =====================================================
--- CARGA DA DIMENSÃO DE TEMPO
---
--- OBJETIVO:
--- Extrair datas únicas dos pedidos
--- e derivar atributos temporais.
--- =====================================================
+INSERT INTO dw.dim_date AS atual (
+  date_key, year, month, day, dow
+)
+SELECT DISTINCT s.order_date,
+  extract(year FROM s.order_date)::int, extract(month FROM s.order_date)::int,
+  extract(day FROM s.order_date)::int, extract(dow FROM s.order_date)::int
+FROM staging.d3_orders s JOIN raw_texto.arquivos a USING (arquivo_id)
+WHERE a.lote = 'sprint01-d2' AND a.nome_arquivo = 'orders.csv'
+ON CONFLICT (date_key) DO UPDATE SET
+  year = EXCLUDED.year,
+  month = EXCLUDED.month,
+  day = EXCLUDED.day,
+  dow = EXCLUDED.dow
+WHERE atual IS DISTINCT FROM EXCLUDED;
 
-INSERT INTO dw.dim_date (date_key, year, month, day, dow)
-SELECT DISTINCT
-  order_moment_created::date AS date_key,
-  EXTRACT(YEAR FROM order_moment_created)::int,
-  EXTRACT(MONTH FROM order_moment_created)::int,
-  EXTRACT(DAY FROM order_moment_created)::int,
-  EXTRACT(DOW FROM order_moment_created)::int
-FROM raw.orders
-WHERE order_moment_created IS NOT NULL
-ON CONFLICT (date_key) DO NOTHING;
-
--- =====================================================
--- TABLE: dw.dim_hub
--- OBJETIVO:
--- Armazenar informações dos hubs logísticos.
---
--- GRANULARIDADE:
--- 1 linha por hub.
---
--- TIPO:
--- Dimensão logística.
--- =====================================================
-DROP TABLE IF EXISTS dw.dim_hub CASCADE;
-
-CREATE TABLE dw.dim_hub (
+CREATE TABLE IF NOT EXISTS dw.dim_hub (
   hub_id TEXT PRIMARY KEY,
   hub_name TEXT,
   hub_city TEXT,
@@ -74,33 +53,23 @@ CREATE TABLE dw.dim_hub (
   hub_latitude NUMERIC,
   hub_longitude NUMERIC
 );
--- =====================================================
--- CARGA DA DIMENSÃO DE HUBS
---
--- OBJETIVO:
--- Carregar hubs únicos provenientes
--- da camada raw.
--- =====================================================
-INSERT INTO dw.dim_hub
-SELECT DISTINCT * FROM raw.hubs
-WHERE hub_id IS NOT NULL
-ON CONFLICT (hub_id) DO NOTHING;
 
--- =====================================================
--- TABLE: dw.dim_store
--- OBJETIVO:
--- Armazenar informações dimensionais
--- das lojas.
---
--- GRANULARIDADE:
--- 1 linha por loja.
---
--- TIPO:
--- Dimensão comercial.
--- ====================================================
-DROP TABLE IF EXISTS dw.dim_store CASCADE;
+INSERT INTO dw.dim_hub AS atual (
+  hub_id, hub_name, hub_city, hub_state, hub_latitude, hub_longitude
+)
+SELECT
+  s.hub_id, s.hub_name, s.hub_city, s.hub_state, s.hub_latitude, s.hub_longitude
+FROM staging.d3_hubs s JOIN raw_texto.arquivos a USING (arquivo_id)
+WHERE a.lote = 'sprint01-d2' AND a.nome_arquivo = 'hubs.csv'
+ON CONFLICT (hub_id) DO UPDATE SET
+  hub_name = EXCLUDED.hub_name,
+  hub_city = EXCLUDED.hub_city,
+  hub_state = EXCLUDED.hub_state,
+  hub_latitude = EXCLUDED.hub_latitude,
+  hub_longitude = EXCLUDED.hub_longitude
+WHERE atual IS DISTINCT FROM EXCLUDED;
 
-CREATE TABLE dw.dim_store (
+CREATE TABLE IF NOT EXISTS dw.dim_store (
   store_id TEXT PRIMARY KEY,
   hub_id TEXT REFERENCES dw.dim_hub(hub_id),
   store_name TEXT,
@@ -110,79 +79,56 @@ CREATE TABLE dw.dim_store (
   store_longitude NUMERIC
 );
 
--- =====================================================
--- CARGA DA DIMENSÃO DE LOJAS
---
--- OBJETIVO:
--- Carregar lojas únicas e associá-las
--- aos hubs logísticos.
--- =====================================================
-INSERT INTO dw.dim_store
-SELECT DISTINCT * FROM raw.stores
-WHERE store_id IS NOT NULL
-ON CONFLICT (store_id) DO NOTHING;
+INSERT INTO dw.dim_store AS atual (
+  store_id, hub_id, store_name, store_segment, store_plan_price, store_latitude,
+  store_longitude
+)
+SELECT
+  s.store_id, s.hub_id, s.store_name, s.store_segment, s.store_plan_price, s.store_latitude,
+  s.store_longitude
+FROM staging.d3_stores s JOIN raw_texto.arquivos a USING (arquivo_id)
+WHERE a.lote = 'sprint01-d2' AND a.nome_arquivo = 'stores.csv'
+ON CONFLICT (store_id) DO UPDATE SET
+  hub_id = EXCLUDED.hub_id,
+  store_name = EXCLUDED.store_name,
+  store_segment = EXCLUDED.store_segment,
+  store_plan_price = EXCLUDED.store_plan_price,
+  store_latitude = EXCLUDED.store_latitude,
+  store_longitude = EXCLUDED.store_longitude
+WHERE atual IS DISTINCT FROM EXCLUDED;
 
--- =====================================================
--- TABLE: dw.dim_channel
--- OBJETIVO:
--- Armazenar informações dos canais
--- de venda.
---
--- GRANULARIDADE:
--- 1 linha por canal.
---
--- TIPO:
--- Dimensão comercial.
--- =====================================================
-DROP TABLE IF EXISTS dw.dim_channel CASCADE;
-
-CREATE TABLE dw.dim_channel (
+CREATE TABLE IF NOT EXISTS dw.dim_channel (
   channel_id TEXT PRIMARY KEY,
   channel_name TEXT,
   channel_type TEXT
 );
 
--- =====================================================
--- CARGA DA DIMENSÃO DE CANAIS
---
--- OBJETIVO:
--- Carregar canais únicos utilizados
--- nas vendas.
--- =====================================================
-INSERT INTO dw.dim_channel
-SELECT DISTINCT * FROM raw.channels
-WHERE channel_id IS NOT NULL
-ON CONFLICT (channel_id) DO NOTHING;
+INSERT INTO dw.dim_channel AS atual (
+  channel_id, channel_name, channel_type
+)
+SELECT
+  s.channel_id, s.channel_name, s.channel_type
+FROM staging.d3_channels s JOIN raw_texto.arquivos a USING (arquivo_id)
+WHERE a.lote = 'sprint01-d2' AND a.nome_arquivo = 'channels.csv'
+ON CONFLICT (channel_id) DO UPDATE SET
+  channel_name = EXCLUDED.channel_name,
+  channel_type = EXCLUDED.channel_type
+WHERE atual IS DISTINCT FROM EXCLUDED;
 
--- =====================================================
--- TABLE: dw.dim_driver
--- OBJETIVO:
--- Armazenar informações dos entregadores.
---
--- GRANULARIDADE:
--- 1 linha por entregador.
---
--- TIPO:
--- Dimensão operacional.
--- =====================================================
-DROP TABLE IF EXISTS dw.dim_driver CASCADE;
-
-CREATE TABLE dw.dim_driver (
+CREATE TABLE IF NOT EXISTS dw.dim_driver (
   driver_id TEXT PRIMARY KEY,
   driver_modal TEXT,
   driver_type TEXT
 );
 
--- =====================================================
--- CARGA DA DIMENSÃO DE ENTREGADORES
---
--- OBJETIVO:
--- Carregar entregadores únicos
--- provenientes da camada raw.
--- =====================================================
-INSERT INTO dw.dim_driver
-SELECT DISTINCT * FROM raw.drivers
-WHERE driver_id IS NOT NULL
-ON CONFLICT (driver_id) DO NOTHING;
-
-
+INSERT INTO dw.dim_driver AS atual (
+  driver_id, driver_modal, driver_type
+)
+SELECT
+  s.driver_id, s.driver_modal, s.driver_type
+FROM staging.d3_drivers s JOIN raw_texto.arquivos a USING (arquivo_id)
+WHERE a.lote = 'sprint01-d2' AND a.nome_arquivo = 'drivers.csv'
+ON CONFLICT (driver_id) DO UPDATE SET
+  driver_modal = EXCLUDED.driver_modal,
+  driver_type = EXCLUDED.driver_type
+WHERE atual IS DISTINCT FROM EXCLUDED;

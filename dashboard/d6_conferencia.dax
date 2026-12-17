@@ -1,0 +1,83 @@
+// D6 | Executar na Exibição de consulta DAX depois de atualizar o modelo.
+// As cinco medidas podem ser adicionadas ao modelo. Os valores de referência
+// pertencem apenas à consulta de teste, nunca aos cartões do relatório.
+DEFINE
+    MEASURE 'analytics vw_order_360'[D6 Pedidos] =
+        COUNTROWS ( 'analytics vw_order_360' )
+    MEASURE 'analytics vw_order_360'[D6 GMV] =
+        SUM ( 'analytics vw_order_360'[order_amount] )
+    MEASURE 'analytics vw_order_360'[D6 Cancelados] =
+        COALESCE (
+            CALCULATE (
+                [D6 Pedidos],
+                KEEPFILTERS ( 'analytics vw_order_360'[order_status] = "CANCELED" )
+            ),
+            0
+        )
+    MEASURE 'analytics vw_order_360'[D6 Taxa de cancelamento] =
+        DIVIDE ( [D6 Cancelados], [D6 Pedidos] )
+    MEASURE 'analytics vw_order_360'[D6 Ticket médio] =
+        DIVIDE ( [D6 GMV], [D6 Pedidos] )
+
+EVALUATE
+VAR Lote360 =
+    ROW (
+        "Periodo", "Lote", "Origem", "360",
+        "PedidosBI", [D6 Pedidos],
+        "GMVBI", ROUND ( [D6 GMV], 2 ),
+        "CanceladosBI", [D6 Cancelados],
+        "TaxaPctBI", ROUND ( 100 * [D6 Taxa de cancelamento], 2 )
+    )
+VAR Jan360 =
+    CALCULATETABLE (
+        ROW (
+            "Periodo", "Janeiro", "Origem", "360",
+            "PedidosBI", [D6 Pedidos],
+            "GMVBI", ROUND ( [D6 GMV], 2 ),
+            "CanceladosBI", [D6 Cancelados],
+            "TaxaPctBI", ROUND ( 100 * [D6 Taxa de cancelamento], 2 )
+        ),
+        'analytics vw_order_360'[order_date] >= DATE ( 2021, 1, 1 ),
+        'analytics vw_order_360'[order_date] < DATE ( 2021, 2, 1 )
+    )
+VAR LoteDiaria =
+    ROW (
+        "Periodo", "Lote", "Origem", "Diária",
+        "PedidosBI", SUM ( 'analytics vw_kpi_daily'[orders] ),
+        "GMVBI", ROUND ( SUM ( 'analytics vw_kpi_daily'[gmv] ), 2 ),
+        "CanceladosBI", SUM ( 'analytics vw_kpi_daily'[canceled_orders] ),
+        "TaxaPctBI", ROUND ( 100 * DIVIDE (
+            SUM ( 'analytics vw_kpi_daily'[canceled_orders] ),
+            SUM ( 'analytics vw_kpi_daily'[orders] )
+        ), 2 )
+    )
+VAR JanDiaria =
+    CALCULATETABLE (
+        ROW (
+            "Periodo", "Janeiro", "Origem", "Diária",
+            "PedidosBI", SUM ( 'analytics vw_kpi_daily'[orders] ),
+            "GMVBI", ROUND ( SUM ( 'analytics vw_kpi_daily'[gmv] ), 2 ),
+            "CanceladosBI", SUM ( 'analytics vw_kpi_daily'[canceled_orders] ),
+            "TaxaPctBI", ROUND ( 100 * DIVIDE (
+                SUM ( 'analytics vw_kpi_daily'[canceled_orders] ),
+                SUM ( 'analytics vw_kpi_daily'[orders] )
+            ), 2 )
+        ),
+        'analytics vw_kpi_daily'[order_date] >= DATE ( 2021, 1, 1 ),
+        'analytics vw_kpi_daily'[order_date] < DATE ( 2021, 2, 1 )
+    )
+// Referência fixa do DW reconciliado para o lote sprint01-d2. GMV em centavos.
+VAR Saidas = UNION ( Lote360, LoteDiaria, Jan360, JanDiaria )
+RETURN
+    ADDCOLUMNS (
+        Saidas,
+        "DifPedidos", [PedidosBI] - IF ( [Periodo] = "Lote", 368999, 75027 ),
+        "DifGMV", DIVIDE (
+            ROUND ( [GMVBI] * 100, 0 ) - IF ( [Periodo] = "Lote", 3880073073, 683751726 ), 100
+        ),
+        "DifCancelados", [CanceladosBI] - IF ( [Periodo] = "Lote", 16979, 3254 ),
+        "DifPP", DIVIDE (
+            ROUND ( [TaxaPctBI] * 100, 0 ) - IF ( [Periodo] = "Lote", 460, 434 ), 100
+        )
+    )
+ORDER BY [Periodo] DESC, [Origem] ASC
